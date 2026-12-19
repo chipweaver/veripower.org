@@ -1,0 +1,181 @@
+.stage { position:relative; isolation:isolate; overflow:clip; overflow-anchor:none }
+.stage [hidden] { display:none !important }
+.stage:not([data-view=home]) { min-height:clamp(558px,45vw,680px) }
+.stage:not([data-view=home]) .opening { display:contents }
+.stage:not([data-view=home])::after { content:''; position:absolute; inset:auto 0 0; width:var(--column); margin:auto; border-bottom:1px solid var(--line) }
+.stage:not([data-view=home]) .edges img { opacity:0 }
+.stage:not([data-view=home]) .west { translate:-78% 0 }
+.stage:not([data-view=home]) .east { translate:78% 0 }
+.stage .task-head a:first-child:hover svg { transform:translateX(-3px) }
+.stage .task-head a:last-child:hover svg { transform:translateX(3px) }
+@media(max-width:740px){
+  .stage:not([data-view=home]) { min-height:0 }
+  .stage:not([data-view=home]) .edges .east { translate:0 100% }
+}
+/* The resting hero sizes itself without measuring the platform rail in JS. */
+.opening {
+  position: relative; isolation: isolate; overflow: clip; text-align: center;
+  display: grid; align-items: center; min-height: clamp(476px,36.5vw,600px);
+  padding: 62px 0 71px;
+}
+.edges { position:absolute; inset:0; pointer-events:none; z-index:-1 }
+.edges img { position:absolute; width:min(31%,575px); height:auto; aspect-ratio:1680/2040; top:50%; transform:translateY(-50%) }
+.west { left:0 }
+.east { right:0 }
+.lead { min-width:0 }
+.lead h2 { font-weight:550; letter-spacing:-.017em; font-size:clamp(22px,1.95vw,29px); margin-top:20px; line-height:1.48 }
+.lead h2 span { font-weight:605; letter-spacing:-.026em; white-space:nowrap }
+.lead p { margin:18px auto 0; font-size:clamp(16px,1.265vw,18px); line-height:1.88; color:var(--secondary); font-weight:410 }
+.narrow { display:none }
+:lang(en) .lead h2 { letter-spacing:-.035em; font-weight:605; font-size:clamp(22px,1.95vw,30px); line-height:1.32; text-wrap:balance }
+:lang(en) .lead h2 span { letter-spacing:inherit }
+:lang(en) .lead p { max-width:min(48vw,54ch); line-height:1.62; text-wrap:balance }
+:lang(en) .lead p span { display:block }
+.actions, .actions a, .access, .platforms, .platforms a, .story, .repo { display:flex; align-items:center }
+.actions { gap:14px; margin:32px auto 0; justify-content:center }
+.actions a { border-radius:var(--radius); min-height:48px; padding-inline:22px; gap:10px; line-height:1.5; white-space:nowrap; font-size:15px; font-weight:555; justify-content:center }
+.actions .install { background:var(--ink); color:white; gap:22px }
+.actions .install:hover { background:var(--secondary) }
+.watch { border:1px solid var(--stroke); color:var(--ink); background:white }
+.watch time { font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; font-weight:460 }
+.watch svg { width:16px; height:16px }
+.watch:hover { border-color:var(--muted); background:var(--surface) }
+.actions a:active { transform:translateY(1px) }
+.actions .install:hover svg,.story:hover b svg { transform:translateX(3px) }
+.access { gap:5%; padding-block:24px; border-block:1px solid var(--line) }
+.access h2 { font-size:14px; font-weight:480; white-space:nowrap; color:var(--muted) }
+.platforms { flex:1; justify-content:space-between; gap:18px }
+.platforms a { gap:12px; white-space:nowrap; min-height:46px; font:565 clamp(16px,1.25vw,18px)/1.45 DM,sans-serif; letter-spacing:-.016em }
+.platforms img { width:27px; height:27px; object-fit:contain }
+.platforms svg { width:16px; height:16px; color:var(--muted) }
+.platforms a:hover svg { transform:translateX(3px); color:currentColor }
+.library { display:grid; grid-template-columns:minmax(0,1.36fr) minmax(0,1fr); gap:8%; padding-block:clamp(40px,3vw,52px) }
+.library h2 { color:var(--secondary); font-size:16px; line-height:1.5; margin-bottom:22px; letter-spacing:.01em; font-weight:535 }
+.story { gap:clamp(22px,2.12vw,32px) }
+.cover { display:grid; place-items:center; overflow:hidden; flex:0 0 34%; aspect-ratio:1.3; border-radius:var(--radius); background:var(--surface) }
+.cover svg { display:block; width:100%; height:100% }
+.excerpt { min-width:0 }
+.story strong,.repo strong { font-size:clamp(19px,1.68vw,24px); font-weight:605; line-height:1.45; letter-spacing:-.028em; display:block; text-wrap:pretty }
+.excerpt>span,.repo small { display:block; color:var(--secondary); font-size:15px; line-height:1.72; margin-top:10px }
+.excerpt>span { max-width:19em }
+.excerpt b { margin-top:16px; display:inline-flex; align-items:center; gap:8px; font-weight:530; font-size:14px; color:var(--link) }
+.story:hover b { text-decoration:underline; text-underline-offset:.24em }
+.excerpt b svg { width:17px; height:17px }
+.repo { justify-content:space-between; min-height:60px; gap:14px; padding-bottom:16px }
+.repo+.repo { padding:16px 0 0; border-top:1px solid var(--line) }
+.repo strong { font:650 19px/1.5 Title,DM,sans-serif; letter-spacing:-.025em }
+.repo small { margin-top:3px }
+.repo svg { width:19px; height:19px; color:var(--secondary) }
+.story:hover b,.repo:hover strong,.platforms a:hover,.repo:hover svg { color:var(--link) }
+.repo:hover svg { transform:translate(2px,-2px) }
+.credits { border-top:1px solid var(--line); padding-block:32px 35px }
+.credits h2 { margin-bottom:12px }
+.publication, .members { font:530 clamp(15px,1.22vw,17px)/1.5 DM,sans-serif; letter-spacing:-.015em }
+.publication { display:flex; gap:12px; justify-content:space-between; align-items:baseline; padding-block:8px }
+.publication cite { font-style:normal; font-weight:570; text-wrap:balance }
+.credits svg { height:16px; width:16px; color:var(--secondary) }
+.members { list-style:none; display:flex; flex-wrap:wrap; gap:0 clamp(12px,1.9vw,29px); margin:0; padding:0 }
+.members li { display:flex; align-items:center; white-space:nowrap; min-height:42px }
+.members a { display:inline-flex; align-items:center; min-height:42px; gap:4px }
+.members a span { text-decoration:underline; text-underline-offset:.24em; text-decoration-color:var(--stroke) }
+.members svg { width:14px; height:14px }
+.credits a:hover, .credits a:focus-visible { color:var(--link) }
+.members a:is(:hover,:focus-visible) span { text-decoration-color:currentColor }
+.credits a:hover svg { transform:translate(2px,-2px); color:currentColor }
+:lang(en) .library h2 { letter-spacing:-.018em }
+:lang(en) .story strong { font-size:clamp(18px,1.55vw,22px); line-height:1.3; text-wrap:balance }
+:lang(en) .excerpt>span { max-width:37ch; line-height:1.55 }
+:lang(en) .repo small { line-height:1.55 }
+@media(max-width:1250px) { .edges img { width:30.5% } }
+@media(max-width:1150px) {
+  .opening { padding-block:58px 73px }
+  .lead h2 { margin-top:18px }
+  .access { gap:4%; padding-block:21px }
+  .platforms { gap:12px }
+  .platforms a { gap:7px }
+  .platforms img { width:25px; height:25px }
+  .library { gap:6% }
+  .excerpt>span,.repo small { font-size:14px }
+}
+@media(max-width:1120px) {
+  .lead .narrow { display:inline }
+  :lang(en) .lead h2 { max-width:46vw; margin-inline:auto }
+}
+@media(max-width:980px) {
+  .opening { min-height:445px; padding-block:52px 66px }
+  .lead h2 { margin-top:15px }
+  .lead p { margin-top:17px }
+  :lang(en) .lead p { max-width:50vw }
+  .actions { margin-top:28px }
+  .actions a { padding-inline:20px; min-height:46px }
+  .edges img { width:29% }
+  .access { display:block }
+  .access h2 { margin-bottom:7px }
+  .platforms a { font-size:15px }
+  .library { grid-template-columns:minmax(0,1.32fr) minmax(284px,1fr) }
+  .discovery { padding-block:38px }
+  .library h2 { margin-bottom:18px }
+  .cover { flex-basis:30%; aspect-ratio:1 }
+  .story { gap:18px }
+  .story strong,.repo strong { font-size:18px }
+  .repo { padding-bottom:13px }
+  .repo+.repo { padding-top:13px }
+  .excerpt b { margin-top:10px }
+  .excerpt>span { margin-top:6px }
+  .credits h2 { margin-bottom:8px }
+  .members { font-size:clamp(14px,1.7vw,15px); column-gap:clamp(8px,1.15vw,12px) }
+}
+@media(max-width:740px) {
+  .west { display:none }
+  .edges .east { top:auto; bottom:13px; width:min(100%,500px); aspect-ratio:1560/608; left:50%; transform:translateX(-50%) }
+  .opening { min-height:0; padding-block:42px calc(min(39vw,195px) + 29px) }
+  .lead h2 { margin-top:13px; font-size:clamp(18px,5.15vw,25px) }
+  .lead p { font-size:clamp(14px,3.95vw,16.5px); margin-top:16px }
+  :lang(en) .lead h2 { max-width:100%; font-size:clamp(21px,5.85vw,26px) }
+  :lang(en) .lead p { max-width:45ch; font-size:clamp(15px,3.9vw,16.5px); line-height:1.56 }
+  :lang(en) .lead p span { display:inline }
+  .actions { gap:12px; margin-top:24px }
+  .actions a { padding-inline:17px; min-height:46px; gap:7px; font-size:15px }
+  .actions .install { gap:13px }
+  .watch time { font-size:13px }
+  .platforms { display:grid; grid-template-columns:max-content max-content; justify-content:space-between; gap:6px 12px }
+  .platforms a { font-size:clamp(12px,3.53vw,16px); gap:6px; min-height:44px }
+  .platforms svg { margin-left:1px; width:13px; height:13px }
+  .platforms img { width:23px; height:23px }
+  .library { display:block; padding-block:30px }
+  .library h2 { margin-bottom:16px; font-size:15px }
+  .story { gap:18px }
+  .story strong { font-size:clamp(17px,4.7vw,22px) }
+  .cover { flex-basis:30%; aspect-ratio:1.01 }
+  .excerpt>span { margin-top:9px }
+  .excerpt b { margin-top:12px }
+  #projects { border-top:1px solid var(--line); margin-top:28px; padding-top:27px }
+  .credits { padding-block:26px 20px }
+  .credits h2 { margin-bottom:6px }
+  .publication { font-size:16px; gap:9px }
+  .members { font-size:15px; column-gap:clamp(13px,4.6vw,24px) }
+  .members a, .members li { min-height:44px }
+  #team { margin-top:15px }
+}
+@media(min-width:540px) and (max-width:740px) {
+  .platforms { grid-template-columns:1.16fr 1fr; column-gap:7% }
+}
+@media(max-width:375px) {
+  .actions { gap:9px }
+  .actions a { padding-inline:13px; font-size:14px }
+  .actions .install { gap:10px }
+  .lead p { font-size:clamp(13px,4.24vw,14.5px) }
+  .platforms a { font-size:12px; gap:5px }
+  .platforms svg { display:none }
+  .story strong { font-size:16px }
+  .excerpt>span { font-size:13px }
+  .story { gap:12px }
+  .members { font-size:14px; column-gap:clamp(8px,3vw,12px) }
+}
+@media(max-width:405px) {
+  :lang(en) .actions a { padding-inline:14px; gap:8px; font-size:14px }
+}
+@media(max-width:360px) {
+  :lang(en) .actions a { padding-inline:11px; gap:6px; font-size:13px }
+  :lang(en) .actions:has(.resume) a { padding-inline:7px; gap:5px }
+}

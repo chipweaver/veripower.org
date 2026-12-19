@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { homeFor, pathFor, type Language } from '../site';
+import Icon from './Icon.astro';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const heading = zh ? '素材许可' : 'Licenses';
+const items = [
+  ['VeriPower', 'MIT', 'veripower-mit.txt'],
+  ['Manrope', 'SIL OFL 1.1', 'manrope.txt'],
+  ['DM Sans', 'SIL OFL 1.1', 'OFL-DM-Sans.txt'],
+  ['Noto Sans SC', 'SIL OFL 1.1', 'OFL-SC.txt'],
+];
+---
+<Layout lang={lang} page="licenses" title={`${heading} · VeriPower`} description={zh ? '开源软件与字体许可声明。' : 'Open-source software and font licenses.'}>
+  <div class="wrap notices">
+    <a href={homeFor(lang)}><Icon name="back" />{zh ? '返回首页' : 'Home'}</a>
+    <h1>{heading}</h1>
+    {items.map(([name,license,file]) => <a href={pathFor(`/licenses/${file}`)}>{name}<span>{license}</span><Icon name="arrow" /></a>)}
+    <p>{zh ? '各平台名称和标志仅用于标识对应产品，权利归各自所有者。' : 'Product names and logos identify their respective platforms and belong to their owners.'}</p>
+  </div>
+</Layout>
+<style>
+  .notices { max-width:696px; padding-block:36px 80px }
+  h1 { margin:24px 0 }
+  .notices a { display:flex; align-items:center; gap:12px; min-height:52px }
+  .notices a:not(:first-child) { border-top:1px solid var(--line) }
+  span { margin-left:auto; font-size:14px; color:var(--secondary) }
+  p { color:var(--secondary); font-size:14px; margin-top:24px }
+  a:hover { color:var(--link) }
+</style>

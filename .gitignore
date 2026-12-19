@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env*
+test-results/
+review/
+*.log
+.vp-share-*/
+.npmrc
+*.bundle
+.DS_Store

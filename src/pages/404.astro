@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { homeFor } from '../site';
+---
+<Layout lang="en" page="not-found" title="Page not found · VeriPower" description="The requested page could not be found.">
+  <div class="wrap missing">
+    <p>404</p>
+    <h1>Page not found</h1>
+    <p lang="zh-CN">找不到这个页面。</p>
+    <a href={homeFor('en')}>Home</a> · <a href={homeFor('zh')} lang="zh-CN">中文首页</a>
+  </div>
+</Layout>
+<style>
+  .missing { margin: 12vh auto; text-align: center }
+  p { color: var(--secondary); margin-block: 8px 20px }
+  a { color: var(--link); text-decoration: underline; text-underline-offset: .25em }
+</style>

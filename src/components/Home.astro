@@ -1,0 +1,133 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { articleUrl, homeFor, labels, paper, paperTitle, pathFor, platforms, repo, team, type Language } from '../site';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+import Install from './Install.astro';
+import Demo from './Demo.astro';
+import Visit from './Visit.astro';
+import '../styles/home.css';
+
+interface Props { lang: Language; page?: 'home' | 'install' | 'demo' }
+const { lang, page = 'home' } = Astro.props;
+const zh = lang === 'zh';
+const home = homeFor(lang);
+const text = zh ? {
+  headline: '面向芯片前端设计与验证的开源插件',
+  description: 'VeriPower 让 Coding agents 从需求出发，设计并验证电路，权衡功耗、性能与面积，持续改进设计。',
+  install: '安装插件', demo: '观看演示', platforms: '按平台安装',
+  blogTitle: '从写 RTL 到自主开发芯片',
+  blogIntro: 'VeriPower 如何组织设计与验证？在实际任务中表现如何？',
+  read: '阅读文章', plugin: '芯片前端开发插件', bench: '芯片前端开发任务与评测基准',
+} : {
+  headline: 'Chip design and verification for coding agents',
+  description: 'An open-source plugin for front-end chip design. Coding agents design and verify circuits against your requirements and balance power, performance, and area.',
+  install: 'Install plugin', demo: 'Watch demo', platforms: 'Install by platform',
+  blogTitle: 'From writing RTL to designing chips',
+  blogIntro: 'How VeriPower coordinates design and verification, and what the benchmarks show.',
+  read: 'Read in Chinese', plugin: 'Plugin for front-end chip design', bench: 'Chip design benchmarks for coding agents',
+};
+const titles = {
+  home: `VeriPower · ${text.headline}`,
+  install: zh ? '安装 VeriPower' : 'Install VeriPower',
+  demo: zh ? 'VeriPower 演示：从需求到电路交付' : 'VeriPower demo: From requirements to RTL',
+};
+const descriptions = {
+  home: text.description,
+  install: zh ? '查看 Claude Code、Codex、DeepSeek Harness 和 OpenCode v2 的 VeriPower 安装命令与运行环境要求。' : 'Find installation commands and environment requirements for VeriPower on Claude Code, Codex, DeepSeek Harness, and OpenCode v2.',
+  demo: zh ? '用 63 秒看 VeriPower 如何组织设计与验证：仿真结果不符时，智能体如何定位 RTL 问题、修改电路并重新检查。' : 'In 63 seconds, see how a coding agent uses VeriPower to trace a simulation mismatch to the RTL, revise the circuit, and rerun the affected checks.',
+};
+const other = homeFor(zh ? 'en' : 'zh');
+---
+<Layout lang={lang} title={titles[page]} description={descriptions[page]} page={page}>
+  <div class="stage" data-view={page} data-titles={JSON.stringify(titles)} data-descriptions={JSON.stringify(descriptions)}
+    data-home-href={other} data-install-href={`${other}install/`} data-demo-href={`${other}demo/`}>
+    <section class="opening" aria-labelledby="name">
+    <div class="edges" aria-hidden="true">
+      <picture>
+        <source media="(max-width:740px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+        <img class="west" width="1680" height="2040" alt="" src={pathFor('/images/left.webp')} />
+      </picture>
+      <picture>
+        <source media="(max-width:740px)" width="1560" height="608" srcset={pathFor('/images/mobile.webp')} />
+        <img class="east" width="1680" height="2040" alt="" src={pathFor('/images/right.webp')} />
+      </picture>
+    </div>
+    <div class="lead wrap" hidden={page !== 'home'}>
+      <Wordmark lang={lang} />
+      {zh ? <>
+        <h2>让 <span>Coding agents</span> 自主开发芯片</h2>
+        <p>面向芯片前端开发的开源插件。<br/>Agent 根据需求设计并验证电路，<br class="narrow"/>权衡功耗、性能与面积，持续改进设计。</p>
+      </> : <>
+        <h2><span>Autonomous chip design</span> <span>with coding agents</span></h2>
+        <p><span>An open-source plugin for front-end chip design.</span> Agents design, verify, and refine circuits to meet your requirements, balancing power, performance, and area.</p>
+      </>}
+      <div class="actions">
+        <a class="install" href={`${home}install/`}>{text.install}<Icon name="arrow" /></a>
+        <a class="watch" href={`${home}demo/`}><Icon name="play" /><span data-play-label>{text.demo}</span><time datetime="PT63S">1:03</time></a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap access" aria-labelledby="supported" hidden={page !== 'home'}>
+    <h2 id="supported">{text.platforms}</h2>
+    <div class="platforms">
+      {platforms.map(({ id, name, icon }) => (
+        <a href={`${home}install/#${id}`} aria-label={zh ? `在 ${name} 中安装 VeriPower` : `Install VeriPower for ${name}`}>
+          <img class={`platform-icon ${id}`} src={pathFor(icon)} width="27" height="27" alt="" />{name}<Icon name="arrow" />
+        </a>
+      ))}
+    </div>
+  </section>
+  <Install lang={lang} hidden={page !== 'install'} />
+  <Demo lang={lang} hidden={page !== 'demo'} />
+  </div>
+  <div class="below-stage">
+  <div class="wrap library discovery">
+    <section id="blog" aria-labelledby="blog-title">
+      <h2 id="blog-title">{labels[lang].blog}</h2>
+      <a class="story" href={articleUrl} hreflang="zh-CN">
+        <span class="cover" aria-hidden="true">
+          <svg viewBox="0 0 344 252" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <pattern id="contacts" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4.4" y="4.4" width="3.2" height="3.2" fill="var(--stroke)" /></pattern>
+              <pattern id="pads" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="10" height="10" rx=".7" fill="var(--ink)" /></pattern>
+            </defs>
+            <g transform="translate(4 0)">
+              <path d="M-12 0H348V252H-12Z" fill="url(#contacts)" />
+              <path fill="url(#pads)" fill-rule="evenodd" d="M36 72H96V84H108V132H96V144H84V156H96V168H108V180H84V168H72V156H60V180H36Z M60 96H84V120H60Z M132 72H216V96H180V180H156V96H132Z M240 72H264V156H300V180H240Z" />
+            </g>
+          </svg>
+        </span>
+        <span class="excerpt"><strong>{text.blogTitle}</strong><span>{text.blogIntro}</span><b>{text.read}<Icon name="arrow" /></b></span>
+      </a>
+    </section>
+    <section id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">{labels[lang].projects}</h2>
+      {[[repo,'VeriPower',text.plugin], [repo+'-bench','VeriPower Bench',text.bench]].map(([href, name, detail]) => (
+        <a class="repo" href={href}><span><strong>{name}</strong><small>{detail}</small></span><Icon name="out" /></a>
+      ))}
+    </section>
+  </div>
+  <div class="wrap library credits">
+    <section aria-labelledby="research-title">
+      <h2 id="research-title">{zh ? '研究论文' : 'Research paper'}</h2>
+      <a class="publication" href={paper} lang="en">
+        <cite>{paperTitle}</cite><Icon name="out" />
+      </a>
+    </section>
+    <section aria-labelledby="team-title" id="team">
+      <h2 id="team-title">{zh ? '项目团队' : 'Project team'}</h2>
+      <ul class="members" role="list">
+        {team.map(({name, homepage}) => (
+          <li>{homepage ? (
+            <a href={homepage} aria-label={zh ? `${name} 的个人主页` : `${name}’s personal website`}>
+              <span lang="en">{name}</span><Icon name="out" />
+            </a>
+          ) : <span lang="en">{name}</span>}</li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  </div>
+  <Visit />
+</Layout>

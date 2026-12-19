@@ -1,0 +1,8 @@
+<script>
+  import { initStage } from '../scripts/stage';
+  import { initArticleFilm } from '../scripts/article-film';
+
+  const stage = document.querySelector<HTMLElement>('.stage');
+  if (stage) initStage(stage);
+  else initArticleFilm();
+</script>

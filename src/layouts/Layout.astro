@@ -1,0 +1,131 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { docs, homeFor, labels, paper, pathFor, repo, team, type Language, type Page } from '../site';
+import { shareCards } from '../sharing';
+import titleFont from '../fonts/manrope.woff2?url';
+import uiFont from '../fonts/DM-Sans.woff2?url';
+import hanFont from '../fonts/han.woff2?url';
+
+interface Props { lang: Language; title: string; description: string; page: Page; author?: string }
+const { lang, title, description, page, author } = Astro.props;
+const copy = labels[lang];
+const other = lang === 'zh' ? 'en' : 'zh';
+const home = homeFor(lang);
+const hasTranslation = page !== 'article' && page !== 'not-found';
+const tail = ['install','demo','licenses'].includes(page) ? `${page}/` : '';
+const alternate = homeFor(other) + tail;
+const links = [
+  { text: copy.blog, href: `${home}#blog` },
+  { text: copy.projects, href: `${home}#projects` },
+  { text: copy.docs, href: docs(lang) },
+  { text: copy.paper, href: paper },
+];
+const canonical = Astro.site && page !== 'not-found' ? new URL(Astro.url.pathname, Astro.site) : null;
+const cards = shareCards(lang);
+const card = cards[page];
+const image = canonical && card && new URL(card.path, canonical);
+const locale = lang === 'zh' ? 'zh_CN' : 'en_US';
+const publicHome = canonical && new URL(homeFor('en'),canonical);
+const project = publicHome && {
+  '@context':'https://schema.org', '@type':'SoftwareSourceCode', name:'VeriPower',
+  url:publicHome.href, codeRepository:repo, citation:paper,
+  contributor:team.map(person=>({'@type':'Person',name:person.name,url:person.homepage})),
+};
+const website = publicHome && { '@context':'https://schema.org', '@type':'WebSite', name:'VeriPower', url:publicHome.href };
+const onStage = page==='home' || page==='install' || page==='demo';
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {page === 'article' && author && <meta name="author" content={author} />}
+    {card && <>
+      <meta property="og:type" content={page === 'article' ? 'article' : 'website'} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:site_name" content="VeriPower" />
+      <meta property="og:locale" content={locale} />
+      {hasTranslation && <meta property="og:locale:alternate" content={lang==='zh'?'en_US':'zh_CN'} />}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+    </>}
+    <link rel="icon" type="image/png" href={pathFor('/images/favicon.png')} />
+    {canonical && image && card && <>
+      <link rel="canonical" href={canonical} />
+      <meta property="og:url" content={canonical.href} />
+      <meta property="og:image" content={image.href} data-cards={onStage ? JSON.stringify({home:cards.home,demo:cards.demo}) : undefined} />
+      <meta property="og:image:type" content={card.type} />
+      <meta property="og:image:width" content={String(card.width)} />
+      <meta property="og:image:height" content={String(card.height)} />
+      <meta property="og:image:alt" content={card.alt} />
+      <meta name="twitter:image" content={image.href} />
+      <meta name="twitter:image:alt" content={card.alt} />
+      {hasTranslation && <>
+        <link rel="alternate" hreflang="zh-Hans" href={new URL(homeFor('zh') + tail, canonical)} />
+        <link rel="alternate" hreflang="en" href={new URL(homeFor('en') + tail, canonical)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(homeFor('en') + tail, canonical)} />
+      </>}
+      {onStage && <script type="application/ld+json" set:html={JSON.stringify(project).replace(/</g,'\\u003c')} />}
+      {onStage && publicHome?.pathname==='/' && lang==='en' && <script type="application/ld+json" set:html={JSON.stringify(website)} />}
+    </>}
+    {(!canonical || page==='licenses') && <meta name="robots" content="noindex" />}
+    {page === 'home' && <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href={uiFont} as="font" type="font/woff2" crossorigin />
+    {lang === 'zh' && <link rel="preload" href={hanFont} as="font" type="font/woff2" crossorigin />}
+  </head>
+  <body id="top" data-page={page}>
+    <a class="skip" href="#main">{copy.skip}</a>
+    <header class="mast">
+      <div class="wrap bar">
+        <a class="logo" href={home} aria-label={`VeriPower · ${copy.home}`}>
+          <img src={pathFor('/images/veripower.webp')} width="492" height="171" alt="VeriPower" />
+        </a>
+        {page === 'article' ? <>
+          <a class="article-back" href={home+'#blog'}><Icon name="back" /><span>返回首页</span></a>
+          <span class="article-category">{copy.blog}</span>
+          <slot name="outline" />
+        </> : <nav class="desktop" aria-label={copy.nav}>
+          {links.map(({ text, href }) => <a href={href}>{text}{href.startsWith('https:') && <Icon name="out" />}</a>)}
+        </nav>}
+        <a class="lang" href={alternate} lang={other} hreflang={other} aria-label={hasTranslation ? copy.switch : copy.backToSite}>
+          <Icon name="globe" />{page === 'article' ? 'EN home' : copy.locale}
+        </a>
+        {page !== 'article' && <a class="github" href={repo} aria-label="GitHub"><Icon name="github" /><span>GitHub</span></a>}
+        <details class="compact">
+          <summary aria-label={copy.menu}><Icon name="menu" /><Icon name="close" /></summary>
+          <nav aria-label={copy.nav}>
+            {links.map(({ text, href }) => <a href={href}>{text}{href.startsWith('https:') && <Icon name="out" />}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="wrap foot">
+      <a class="word" href={home}>VeriPower</a>
+      <a href={`${home}licenses/`}>{copy.licenses}</a>
+      <a href="#top">{copy.top} <Icon name="up" /></a>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.compact')!;
+      document.addEventListener('click', event => {
+        if (!(event.target instanceof Element && event.target.closest('.compact summary'))) menu.open = false;
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.open) {
+          event.preventDefault();
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+      menu.addEventListener('focusout', event => {
+        if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+      });
+    </script>
+  </body>
+</html>

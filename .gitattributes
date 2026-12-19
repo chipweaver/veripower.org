@@ -1,0 +1,5 @@
+# Keep source line endings stable across platforms. Public assets (including
+# upstream license text and subtitle tracks) are distributed byte-for-byte.
+* text=auto eol=lf
+public/** -text
+*.woff2 -text

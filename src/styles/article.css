@@ -1,0 +1,151 @@
+[data-page=article] .bar { height:var(--head); gap:20px }
+[data-page=article] .bar .logo, [data-page=article] .compact { display:none }
+[data-page=article] { --head:62px }
+:root:has([data-page=article]) { --head:62px }
+.article-category { border-left:1px solid var(--line); padding-left:22px; font-size:14px; line-height:18px; color:var(--muted) }
+[data-page=article] .mast::after { opacity:1 }
+[data-page=article] .bar .article-back { gap:8px; color:var(--secondary); font-weight:510; font-size:14px; min-height:44px }
+[data-page=article] .article-back svg { width:16px; height:16px }
+[data-page=article] .article-back:hover { color:var(--link) }
+[data-page=article] .article-back:hover svg { transform:translateX(-3px) }
+[data-page=article] .lang { font-size:13px; color:var(--muted) }
+.outline-slot { margin-left:auto }
+.article-spread {
+  display: grid; grid-template-columns: minmax(0,1fr) 220px; align-items: start;
+  gap: clamp(56px,6.5vw,104px); width: min(84%,1090px);
+  margin: clamp(32px,calc(4.6vw + 62px - var(--head)),72px) auto 3.5em;
+}
+nav.article-toc {
+  grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--head) + 37px);
+  max-height: calc(100dvh - var(--head) - 56px); overflow: auto;
+  padding: 4px 6px 7px; scrollbar-width: thin; scrollbar-color: var(--stroke) transparent;
+}
+details.article-toc { display: none }
+.article-toc :is(p,summary) { font: 580 14px/1.6 var(--ui); margin-bottom: 14px }
+.article-toc > div { border-left: 1px solid var(--line) }
+.article-toc a {
+  display: block; position: relative; padding: 8px 0 8px 17px;
+  line-height: 1.55; font-size: 14px; font-weight: 435; color: var(--muted);
+}
+.article-toc a.sub { padding: 5px 0 5px 31px; font-size: 13px }
+.article-toc a:is(:hover,:focus-visible) { color: var(--ink) }
+.article-toc a[aria-current] { color: var(--ink); font-weight: 605 }
+.article-toc a[aria-current]::before {
+  content: ''; position: absolute; left: -1px; width: 2px; inset-block: 7px; background: currentColor;
+}
+
+.article-text {
+  grid-column: 1; grid-row: 1; min-width: 0; color: var(--text);
+  font: 405 18px/1.94 var(--ui); line-break: strict; overflow-wrap: anywhere; letter-spacing: .008em;
+}
+.article-text > * { max-width: var(--measure); margin-inline: auto }
+.article-text :is(h1,h2,h3,h4,strong) { color: var(--ink) }
+.article-text h1 { font-size: clamp(30px,2.55vw,35px); font-weight: 635; line-height: 1.42; letter-spacing: -.029em }
+.article-text h2 { font-size: clamp(25px,2.04vw,29px); font-weight: 635; line-height: 1.5; letter-spacing: -.025em; margin-block: 2.38em .78em }
+.article-text #summary { font: 680 17px/1.5 var(--ui); letter-spacing: .005em; margin-block: 35px 14px }
+.article-text h3 { font-size: 23px; font-weight: 610; line-height: 1.55; letter-spacing: -.017em; margin-block: 2.04em .78em }
+.article-text h4 { font-size: 19px; line-height: 1.65; font-weight: 605; margin-block: 1.85em .7em }
+.article-text p { margin-bottom: 1.12em }
+.article-text p:has(+ ol) { margin-bottom: .6em }
+.article-text strong { font-weight: 610 }
+.article-text :is(ul,ol) { padding-left: 1.32em; margin-block: 0 1.34em }
+.article-text li { padding-left: .18em; margin-bottom: .5em }
+.article-text li::marker { font-size: .9em; color: var(--secondary); font-weight: 540 }
+.article-text code { font: .91em/1.4 ui-monospace,Menlo,Consolas,monospace; background: var(--surface); padding: 2px 4px; border-radius: 4px }
+.article-text blockquote { border-left: 2px solid var(--stroke); margin-block: 1.78em; padding: .1em 0 .1em 1.15em }
+.article-text blockquote p { margin: 0 }
+.article-text blockquote strong { font-weight: 525 }
+.article-text hr { margin-block: 2.3em; border: none; border-bottom: 1px solid var(--line) }
+.article-text a { color: var(--link); text-underline-offset: .24em; text-decoration: underline 1px color-mix(in srgb,var(--link) 65%,white) }
+.article-text a:hover { text-decoration-color: currentColor; text-decoration-thickness: 1.5px }
+.article-text .byline { margin-top:12px; font:500 15px/1.65 var(--ui); letter-spacing:0; color:var(--secondary) }
+.byline time, .byline [aria-hidden] { font-weight:420; color:var(--muted) }
+.byline [aria-hidden] { margin-inline:4px }
+.article-text .article-sources { font-size: 15px; word-spacing: .42em; margin-block: 1.7em 1.4em; color: var(--muted) }
+.article-demo { display: flex; align-items: center; gap: 20px; font-size: 15px; line-height: 1.68 }
+.article-demo img { width: 138px; height: auto; aspect-ratio: 16/9; border-radius: var(--radius) }
+
+/* Tables and diagrams use the full column, captions return to the text measure. */
+.article-text :is(figure,.article-table) { width: 100%; max-width: none; letter-spacing: 0; margin-block: 2em 2.18em }
+.article-text figure a { display: block; cursor: zoom-in }
+.article-text figure img { width: 100%; height: auto }
+.article-text figcaption { max-width: var(--measure); margin: 14px auto 0; font: 415 14px/1.82 var(--ui); color: var(--muted); letter-spacing: .005em }
+.article-text :is(figcaption,caption) b { font-weight: 565; color: var(--text) }
+.article-table { overflow-x: auto; scrollbar-width: thin }
+.article-table table {
+  width: 100%; border-collapse: collapse; line-height: 1.64; font-size: 15px;
+  text-align: left; font-variant-numeric: tabular-nums;
+}
+.article-table caption { text-align: left; margin-bottom: 13px }
+.article-table :is(th,td) { border-bottom: 1px solid var(--line); padding: 14px 12px; vertical-align: top }
+.article-table th { font-size: 14px; font-weight: 550; color: var(--secondary); background: var(--surface); vertical-align: middle }
+#table-1 td:first-child { width: 25%; font-weight: 540 }
+.mobile-results { display:none }
+#table-2 > table { overflow-wrap: normal }
+#table-2 :is(th,td) { vertical-align: middle; padding: 12px 7px; font-size: 14px }
+#table-2 .comparison :is(th,td) { text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums }
+#table-2 .comparison :is(thead tr:first-child,tbody tr) > :nth-child(-n+2) { text-align:left; padding-left:12px }
+.comparison tbody th { background:transparent; color:var(--text); font-weight:540 }
+#table-2 .comparison thead tr:last-child th { font-size:13px; font-weight:475; padding-block:9px }
+.comparison tbody tr > :is(:nth-child(3),:nth-child(5)),.comparison thead [colspan],.comparison thead tr:last-child th:nth-child(odd) { border-left:1px solid var(--line) }
+@media (max-width: 768px), (min-width:981px) and (max-width:1050px) {
+  #table-2 > table { display:none }
+  .mobile-results { display:block; font-size:14px }
+  .task-result { table-layout:fixed }
+  .task-result caption { font-weight:600; margin:16px 0 8px; font-size:16px }
+  .task-result caption span { float:right; color:var(--muted); font-size:14px; font-weight:460 }
+  #table-2 .task-result :is(th,td) { text-align:center; padding:9px 3px; font-size:clamp(12px,3.6vw,14px) }
+  #table-2 .task-result tr :first-child { width:38%; text-align:left }
+  .task-result tbody th { background:transparent; font-weight:450 }
+}
+
+@media (max-width: 1160px) {
+  .article-spread { width: 88%; gap: 5%; grid-template-columns: minmax(0,1fr) 202px }
+  .article-text { font-size: 17px }
+}
+@media (max-width: 980px) {
+  .article-category { display:none }
+  .article-spread { display: block; width: 88%; max-width: 756px; margin-top: 32px }
+  nav.article-toc { display: none }
+  details.article-toc { display: block; max-width: var(--measure); margin: 0 auto 14px }
+  .article-toc summary { padding-block: 10px; color: var(--secondary); margin-bottom: 0 }
+  .outline-slot details.article-toc { margin:0 }
+  .outline-slot summary { display:flex; align-items:center; gap:6px; min-height:44px; list-style:none; font-weight:510 }
+  .outline-slot summary::-webkit-details-marker { display:none }
+  .outline-slot summary svg { width:16px;height:16px }
+  .outline-slot .article-toc > div { position:absolute; right:0; top:100%; width:min(390px,100%); max-height:calc(100dvh - var(--head)); overflow:auto; overscroll-behavior:contain; border:0; padding:10px 5.5% 20px; background:var(--paper); box-shadow:0 14px 22px rgb(25 26 27 / 9%) }
+  .outline-slot .article-toc a { display:block; min-height:42px }
+  .outline-slot .article-toc a:before { left:-8px }
+  .outline-slot .article-toc a { padding-left:0 }
+  .outline-slot .article-toc a.sub { padding-left:17px }
+  .outline-slot details[open]::before { content:''; position:fixed; inset:var(--head) 0 0; background:rgb(25 26 27 / 14%) }
+  .outline-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:580; padding-bottom:6px; border-bottom:1px solid var(--line); margin-bottom:6px }
+  .outline-head button { width:44px; height:44px; text-align:center }
+  .article-toc a { padding-block: 10px; font-size: 15px }
+  .article-toc a.sub { padding-block: 8px; font-size: 14px }
+}
+@media (max-width: 740px) {
+  [data-page=article],:root:has([data-page=article]) { --head:56px }
+  .article-spread { width: min(89%,618px); margin-block: 32px 2.7em }
+  .article-text { font-size: clamp(16px,4.28vw,17.5px); line-height: 1.91; letter-spacing: 0 }
+  .article-text h1 { font-size: clamp(26px,7.45vw,35px); line-height: 1.34; letter-spacing: -.03em }
+  .article-text #summary { font-size: 16px; margin-block: 27px 12px }
+  .article-text h2 { font-size: clamp(22px,5.7vw,26px); margin-top: 2.12em }
+  .article-text h3 { font-size: 20px }
+  .article-text h4 { font-size: 17px }
+  .article-text p { margin-bottom: 1.08em }
+  .article-text :is(ol,ul) { padding-left: 1.2em }
+  .article-text li { padding-left: .08em }
+  .article-text blockquote { padding-left: 1em }
+  .article-demo { gap: 13px; font-size: 14px; line-height: 1.58 }
+  .article-demo img { width: 36% }
+  .article-text figure { margin-block: 1.85em 2em }
+  .article-text figcaption { margin-top: 12px; line-height: 1.78 }
+  #table-1 :is(table,caption,tbody,tr,td) { display: block; width: 100% }
+  #table-1 thead { display: none }
+  #table-1 td { border: none; padding: 0 }
+  #table-1 td:first-child { width: 100%; font-weight: 625 }
+  #table-1 td + td { margin-top: 4px }
+  #table-1 tr { border-top: 1px solid var(--line); padding: 14px 0 }
+  #table-1 tr:last-child { border-bottom: 1px solid var(--line) }
+}

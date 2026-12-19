@@ -1,0 +1,28 @@
+---
+import Player from './Player.astro';
+import Icon from './Icon.astro';
+---
+<dialog id="article-film" aria-label="VeriPower 演示">
+  <button type="button" data-back-to-article><Icon name="back" />返回文章</button>
+  <template><Player lang="zh" /></template>
+</dialog>
+<style>
+  :global(html:has(#article-film[open])) { overflow:hidden }
+  dialog {
+    border:0; border-radius:var(--radius); color:var(--ink); background:var(--paper);
+    width:min(96vw,1000px,max(560px,calc((100dvh - 308px)*16/9)));
+    max-width:98vw; max-height:96dvh; padding:10px 23px 20px; overscroll-behavior:contain;
+  }
+  dialog::backdrop { background:rgb(25 26 27 / 50%); backdrop-filter:blur(3px) }
+  button { display:flex; align-items:center; gap:8px; min-height:44px; margin-bottom:8px; color:var(--secondary); font-size:14px; font-weight:510 }
+  button:hover { color:var(--link) }
+  @media(max-width:740px) { dialog {width:98vw; padding:6px 10px 16px} }
+  @media(max-height:520px) and (orientation:landscape) {
+    dialog { width:min(98vw,1000px); padding:0 12px 12px }
+    button { margin-bottom:0 }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    dialog[open] { animation:appear var(--fast) ease-out }
+    @keyframes appear { from { opacity:.5 } }
+  }
+</style>

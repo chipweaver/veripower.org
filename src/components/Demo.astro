@@ -1,0 +1,44 @@
+---
+import { homeFor, type Language } from '../site';
+import Icon from './Icon.astro';
+import Player from './Player.astro';
+
+interface Props { lang: Language; hidden: boolean }
+const { lang, hidden } = Astro.props;
+const zh = lang === 'zh';
+---
+<div class="wrap demo" data-panel="demo" hidden={hidden}>
+  <div class="task-head">
+    <a data-overview href={homeFor(lang)}><Icon name="back" />{zh ? '返回介绍' : 'Back to overview'}</a>
+    <a data-install href={`${homeFor(lang)}install/`}>{zh ? '安装插件' : 'Install plugin'}<Icon name="arrow" /></a>
+  </div>
+  <h1>{zh ? 'VeriPower 演示' : 'VeriPower demo'}</h1>
+  {hidden ? <template data-player><Player lang={lang} /></template> : <Player lang={lang} />}
+</div>
+
+<style>
+  .demo {
+    max-width: min(980px, max(620px, calc((100dvh - 370px) * 16 / 9)));
+    padding-block:16px 40px;
+  }
+  .task-head, .task-head a { display: flex; align-items: center; gap: 8px; }
+  .task-head { justify-content: space-between; margin-bottom: 10px; font-size: 14px; font-weight: 550; }
+  .task-head a { min-height: 44px; }
+  .task-head a:first-child { color: var(--secondary); }
+  .task-head a:hover { color: var(--link); }
+  .task-head :global(svg) { width: 16px; height: 16px; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media(max-width:740px) {
+    .demo { width:94%; padding-block:8px 30px }
+    .task-head { margin-inline:6px }
+    .task-head a { gap: 5px; }
+  }
+  @media(min-width:981px) and (max-height:780px) {
+    .demo { padding-top:4px }
+    .task-head { margin-bottom:4px }
+  }
+  @media(max-height:520px) and (orientation:landscape) {
+    .demo { width:94%; max-width:min(1000px,calc((100dvh - var(--head) - 58px) * 16 / 9 + 310px)); padding-top:0 }
+    .task-head { margin-bottom:2px }
+  }
+</style>

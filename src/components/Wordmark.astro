@@ -1,0 +1,24 @@
+---
+import type { Language } from '../site';
+interface Props { lang: Language }
+const label = Astro.props.lang === 'zh' ? 'VeriPower · 切换电路字形' : 'VeriPower · Toggle circuit lettering';
+---
+<h1 id="name"><span id="imprint" data-label={label}>Veri<span>Power</span><i class="datum" aria-hidden="true"></i></span><canvas id="foil" aria-hidden="true"></canvas></h1>
+<script>
+  import { enableTraces } from '../scripts/traces.js';
+  enableTraces();
+</script>
+<style>
+  #name { position:relative; overflow:clip; font:650 clamp(76px,6.94vw,108px)/1.08 Title,DM,sans-serif; letter-spacing:-.045em; font-kerning:normal; margin-left:-.048em }
+  #imprint { display:inline-block; vertical-align:top; position:relative; color:inherit; white-space:nowrap; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+  button#imprint { cursor:zoom-in }
+  #imprint[aria-pressed=true] { cursor:zoom-out }
+  #imprint:focus-visible { outline-offset:-2px; border-radius:4px }
+  #imprint span { margin-left:.013em }
+  .datum { display:inline-block; width:0; height:0; vertical-align:baseline }
+  #foil { position:absolute; pointer-events:none; display:block; z-index:2 }
+  #foil:not([width]) { display:none }
+  @media(max-width:980px) { #name { font-size:72px } }
+  @media(max-width:740px) { #name { font-size:clamp(53px,16.2vw,78px) } }
+  @media print,(forced-colors:active) { #foil { display:none } }
+</style>

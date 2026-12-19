@@ -1,0 +1,232 @@
+---
+import MarkdownIt from 'markdown-it';
+import Layout from '../../../../layouts/Layout.astro';
+import FigureView from '../../../../components/FigureView.astro';
+import ArticleFilm from '../../../../components/ArticleFilm.astro';
+import Visit from '../../../../components/Visit.astro';
+import Icon from '../../../../components/Icon.astro';
+import { pathFor } from '../../../../site';
+import source from '../../../../content/veripower-zh.md?raw';
+import '../../../../styles/article.css';
+
+const md = new MarkdownIt({ html: false });
+const tokens = md.parse(source, {});
+const author = 'Haocheng Ma';
+const date = '2026-12-19';
+const dateLabel = new Intl.DateTimeFormat('zh-CN', {dateStyle:'long', timeZone:'UTC'}).format(new Date(date));
+if (tokens[0]?.tag !== 'h1' || tokens[2]?.type !== 'heading_close') throw new Error('Missing article title');
+const heading = md.renderer.render(tokens.slice(0, 3), md.options, {});
+// The browser title follows the homepage's article teaser. Keep the original H1.
+const title = '从写 RTL 到自主开发芯片 · VeriPower 技术博客';
+const description = '写出 RTL 之后，智能体如何判断电路是否符合需求？本文介绍 VeriPower 如何组织设计与验证，并对比三项芯片开发任务中使用和不使用插件的交付结果。';
+
+// Keep public fragment URLs independent of the Chinese heading text.
+const sections = [
+  ['summary', '摘要'], ['industry', 'AI 与芯片研发'], ['coding', '软件 AI coding 的演进'],
+  ['tradeoffs', '芯片开发的质量与效率'], ['method', '设计与检验协同演进'],
+  ['mechanism', 'VeriPower 的工作机制'], ['coordination', '任务协同与迭代'],
+  ['exploration', '设计方案的形成与改进'], ['verification', '检验能力的建立与完善'],
+  ['evaluation', '交付对照实验'], ['kyber', 'Kyber 性能达标'], ['polarlac', 'PolarLAC 持续优化'],
+];
+const headings = tokens.filter(t => t.type === 'heading_open' && (t.tag === 'h2' || t.tag === 'h3'));
+if (headings.length !== sections.length) throw new Error('Update the VeriPower article outline');
+const toc = sections.map(([id, label], i) => {
+  headings[i].attrSet('id', id);
+  return { id, label, sub: headings[i].tag === 'h3' };
+});
+
+const tableLabels = ['AI 参与芯片研发的实践', '独立功能测试与完整验收'];
+// Reuse the Markdown table's cells instead of maintaining another set of mobile results.
+const rows: string[][] = [];
+const resultStart = tokens.findLastIndex(t => t.type === 'table_open');
+for (const token of tokens.slice(resultStart)) {
+  if (token.type === 'table_close') break;
+  if (token.type === 'tr_open') rows.push([]);
+  if (token.type === 'inline') {
+    const value = md.utils.escapeHtml(token.content);
+    rows.at(-1)!.push(/^[✓×]$/.test(value) ? `<span role="img" aria-label="${value==='✓'?'通过':'未通过'}">${value}</span>` : value);
+  }
+}
+if (!rows.length || rows.some(row => row.length !== 6)) throw new Error('Unexpected results table columns');
+const pairs = rows.slice(1).map(([task, model, testA, testB, fullA, fullB]) => `
+  <table class="task-result">
+    <caption>${task}<span>${model}</span></caption>
+    <thead><tr><th scope="col">检查项</th><th scope="col">对照组</th><th scope="col">+ VeriPower</th></tr></thead>
+    <tbody><tr><th scope="row">独立功能测试</th><td>${testA}</td><td>${testB}</td></tr>
+    <tr><th scope="row">完整验收</th><td>${fullA}</td><td>${fullB}</td></tr></tbody>
+  </table>`).join('');
+const comparison = `<table class="comparison">
+  <caption>表 2　<b>${tableLabels[1]}</b></caption>
+  <thead>
+    <tr><th scope="col" rowspan="2">任务</th><th scope="col" rowspan="2">主模型</th>
+      <th scope="colgroup" colspan="2">独立功能测试</th><th scope="colgroup" colspan="2">完整验收</th></tr>
+    <tr>${'<th scope="col">对照组</th><th scope="col">+ VeriPower</th>'.repeat(2)}</tr>
+  </thead>
+  <tbody>${rows.slice(1).map(([task,...rest]) => `<tr><th scope="row">${task}</th>${rest.map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody>
+</table>`;
+// Render the same results in paired columns or one task at a time, according to width.
+const resultEnd = tokens.findIndex((t, i) => i > resultStart && t.type === 'table_close');
+tokens[resultStart].type = 'experiment_results';
+tokens.splice(resultStart + 1, resultEnd - resultStart);
+md.renderer.rules.experiment_results = () => `<div class="article-table" id="table-2">${comparison}
+  <div class="mobile-results"><b>表 2　${tableLabels[1]}</b>${pairs}</div></div>`;
+md.renderer.rules.table_open = () => `<div class="article-table" id="table-1"><table lang="en">
+  <caption lang="zh">表 1　<b>${tableLabels[0]}</b></caption>`;
+md.renderer.rules.table_close = () => '</table></div>';
+
+// Reserve space for each original PNG, including when jumping past lazy images.
+const dimensions: Record<string, [number, number]> = {
+  'software-ai-coding.png': [1920, 510], 'chip-choices.png': [1920, 462],
+  'veripower-methodology.png': [2400, 912], 'veripower-mechanism.png': [2400, 972],
+  'design-exploration.png': [2400, 1065], 'requirements-to-checks.png': [2400, 921],
+  'kyber-results-cmu.png': [3040, 1440], 'polarlac-continuous-optimization-black-text.png': [2744, 795],
+};
+
+// The source pairs each standalone image paragraph with an italic caption.
+// Render those pairs as figures and let Markdown handle all remaining prose.
+const blocks = [];
+let start = 3; // The title is rendered separately, above the byline.
+const renderUntil = (end: number) => md.renderer.render(tokens.slice(start, end), md.options, {});
+for (let i = 0; i < tokens.length; i++) {
+  const p = tokens[i];
+  if (p.type !== 'paragraph_open') continue;
+  const inline = tokens[i + 1];
+  const first = inline.children?.[0];
+  if (inline.content.startsWith('[阅读论文]')) p.attrSet('class', 'article-sources');
+  // The Markdown links to a local video on GitHub. The site uses its inline player.
+  if (first?.attrGet('href') === '../../public/media/demo-zh.mp4') {
+    first.attrSet('href', pathFor('/zh/demo/'));
+    first.attrSet('class', 'article-demo');
+    inline.children?.[1].attrSet('src', pathFor('/media/cover-zh.webp'));
+  }
+  if (first?.type !== 'image') continue;
+  const name = String(first.attrGet('src')).replace('../../public/article/', '');
+  const [width, height] = dimensions[name];
+  const caption = tokens[i + 4]?.content.match(/^\*(图 \d+　.+?。)(.*)\*$/);
+  if (!caption) throw new Error(`Missing caption for ${name}`);
+  const image = { src: pathFor(`/article/${name}`), alt: first.content, width, height };
+  blocks.push({ html: renderUntil(i), image, label: caption[1], caption: caption[2] });
+  start = i + 6;
+  i = start - 1;
+}
+const ending = renderUntil(tokens.length);
+---
+
+<Layout lang="zh" title={title} description={description} page="article" author={author}>
+  <div slot="outline" class="outline-slot">
+    <details class="article-toc" aria-label="本文目录">
+      <summary><Icon name="menu" />目录</summary>
+      <div>
+        <div class="outline-head">本文目录<button type="button" hidden aria-label="关闭目录"><Icon name="close" /></button></div>
+        {toc.map(({ id, label, sub }) => <a class:list={{ sub }} href={`#${id}`}>{label}</a>)}
+      </div>
+    </details>
+  </div>
+  <div class="article-spread">
+      <nav class="article-toc" aria-label="本文目录">
+        <p>本文目录</p>
+        <div>
+          {toc.map(({ id, label, sub }) => <a class:list={{ sub }} href={`#${id}`}>{label}</a>)}
+        </div>
+      </nav>
+    <article class="article-text">
+      <Fragment set:html={heading} />
+      <div class="byline"><span lang="en">{author}</span><span aria-hidden="true"> · </span><time datetime={date}>{dateLabel}</time></div>
+      {blocks.map(({ html, image, label, caption }, i) => (
+        <Fragment>
+          <Fragment set:html={html} />
+          <figure id={`fig-${i + 1}`}>
+            <a href={image.src} aria-label={`放大${label}`}><img {...image} loading="lazy" decoding="async" /></a>
+            <figcaption><b>{label}</b>{caption}</figcaption>
+          </figure>
+        </Fragment>
+      ))}
+      <Fragment set:html={ending} />
+    </article>
+  </div>
+  <FigureView />
+  <ArticleFilm />
+  <Visit />
+</Layout>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.article-toc a'));
+  const mobile = document.querySelector<HTMLDetailsElement>('details.article-toc')!;
+  const mobileEntries = Array.from(mobile.querySelectorAll('a'));
+  const toggle = mobile.querySelector('summary')!;
+  const close = mobile.querySelector('button')!;
+  close.hidden = false;
+  close.onclick = () => { mobile.open=false; toggle.focus({preventScroll:true}); };
+  mobile.addEventListener('toggle',()=>{
+    if(!mobile.open) return;
+    const list = mobile.querySelector('div')!;
+    const item = mobileEntries[active];
+    if(item) list.scrollTop += item.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/2;
+  });
+  document.addEventListener('click',e=>{
+    if (mobile.open && !(e.target instanceof Element && toggle.contains(e.target))) mobile.open=false;
+  });
+  document.addEventListener('keydown',e=>{
+    if (!mobile.open || e.key!=='Escape') return;
+    e.preventDefault();mobile.open=false;toggle.focus({preventScroll:true});
+  });
+  mobile.addEventListener('focusout', e=>{
+    if (e.relatedTarget instanceof Node && !mobile.contains(e.relatedTarget)) mobile.open=false;
+  });
+  const headings = links.map(link => document.getElementById(link.hash.slice(1))!);
+  const header = document.querySelector('header')!;
+  const back = document.querySelector<HTMLAnchorElement>('.article-back')!;
+  try {
+    const visit = JSON.parse(sessionStorage.getItem('vp:from-story') || 'null');
+    sessionStorage.removeItem('vp:from-story');
+    if (visit?.article===location.href && Date.now()-visit.time<30000 && history.length>1) {
+      history.replaceState({...history.state,fromStory:visit.view},'');
+    }
+  } catch { /* Direct visits and restricted storage use the static URL. */ }
+  if (history.state?.fromStory && history.state.fromStory!=='home') back.querySelector('span')!.textContent = '返回上页';
+  function leave() {
+    if (history.state?.fromStory) history.back();
+    else location.assign(back.href);
+  }
+  back.onclick = event=>{
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    event.preventDefault();leave();
+  };
+  document.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]') && !document.fullscreenElement) leave();
+  });
+  // A table of contents is one reading session, not a second back stack.
+  for (const link of [...links,...mobileEntries,document.querySelector<HTMLAnchorElement>('.foot a[href="#top"]')!]) {
+    link.addEventListener('click',event=>{
+      if (event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+      event.preventDefault();
+      mobile.open=false;
+      const target=document.getElementById(link.hash.slice(1))!;
+      history.replaceState(history.state,'',link.hash);
+      if (target.id==='top'||target.id==='summary') window.scrollTo(0,0);
+      else target.scrollIntoView({block:'start'});
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      updateSection();
+    });
+  }
+  let active = -1;
+  function updateSection() {
+    const top = Math.max(header.offsetHeight + 32,parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)+2);
+    const next = Math.max(0, headings.findLastIndex(h => h.getBoundingClientRect().top <= top));
+    if (next === active) return;
+    links[active]?.removeAttribute('aria-current');
+    mobileEntries[active]?.removeAttribute('aria-current');
+    active = next;
+    links[next].setAttribute('aria-current', 'location');
+    mobileEntries[next].setAttribute('aria-current','location');
+    const toc = links[next].closest('nav')!;
+    const item = links[next].getBoundingClientRect();
+    const bounds = toc.getBoundingClientRect();
+    if (item.bottom > bounds.bottom) toc.scrollTop += item.bottom - bounds.bottom + 8;
+    else if (item.top < bounds.top) toc.scrollTop -= bounds.top - item.top + 8;
+  }
+  document.addEventListener('scroll', updateSection, {passive: true});
+  window.addEventListener('resize', updateSection);
+  updateSection();
+</script>

@@ -1,0 +1,154 @@
+---
+import { demoPoster, pathFor, type Language } from '../site';
+
+interface Props { lang: Language }
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const video = pathFor(`/media/demo-${lang}.mp4`);
+const subtitles = zh ? '中文旁白字幕' : 'English captions';
+const chapters = [
+  [0, '提出需求', 'Requirements'], [11, '设计与验证', 'Design and verification'],
+  [36, '排查与修改', 'Debugging'], [54, '交付成果', 'Deliverables'],
+] as const;
+---
+
+<div class="player" lang={lang}>
+  <div class="screen">
+    <div class="film-frame">
+      <video
+        controls playsinline preload="none" width="1920" height="1080"
+        aria-label={zh ? 'VeriPower 演示' : 'VeriPower demo'}
+        poster={demoPoster(lang)} src={video}
+      >
+        <track kind="captions" srclang={lang} label={zh ? '中文' : 'English'} src={pathFor(`/media/demo-${lang}.vtt`)} default />
+        <a href={video}>{zh ? '下载演示视频' : 'Download the demo'}</a>
+      </video>
+    </div>
+    <button type="button" class="magnify" aria-pressed="false">{zh ? '放大画面' : 'Zoom in'}</button>
+    <div class="caption" hidden></div>
+    <div class="transport" hidden>
+      <button type="button" class="toggle" aria-label={zh ? '播放' : 'Play'}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+          <path class="play" d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z" />
+          <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+        </svg>
+      </button>
+      <time class="elapsed" datetime="PT0S">0:00</time>
+      <input type="range" class="seek" min="0" max="63" step="0.1" value="0" aria-label={zh ? '播放进度' : 'Playback position'} />
+      <time datetime="PT63S">1:03</time>
+      <button type="button" class="subtitles" aria-pressed="true" aria-label={subtitles} title={subtitles}>CC</button>
+      <button type="button" class="sound" aria-label={zh ? '静音' : 'Mute'}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" />
+          <path class="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12" />
+          <path class="muted" d="M16 9l6 6m0-6-6 6" />
+        </svg>
+      </button>
+      <button type="button" class="expand" aria-label={zh ? '全屏' : 'Full screen'}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="chapters" hidden role="group" aria-label={zh ? '演示章节' : 'Demo chapters'}>
+    {chapters.map(([start, cn, en]) => (
+      <button type="button" data-start={start}><time datetime={`PT${start}S`}>0:{String(start).padStart(2,'0')}</time>{zh ? cn : en}</button>
+    ))}
+  </div>
+  <p class="disclosure">{zh
+    ? '开场为录屏，后续动画示意开发流程，不代表实际耗时。'
+    : 'The opening is a screen recording. The animation illustrates the workflow, not elapsed time.'}</p>
+</div>
+
+<style>
+  .player { container-type:inline-size; width:100%; min-width:0 }
+  .screen { background:white; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden }
+  video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:white; cursor:pointer }
+  .film-frame { min-width:0; align-self:center }
+  .magnify { display:none }
+  .screen:fullscreen { display:flex; flex-direction:column; justify-content:center; border:0; border-radius:0; background:var(--ink) }
+  .screen:fullscreen .film-frame { min-height:0; width:100%; flex:1; display:flex; align-items:center; overflow:auto; overscroll-behavior:contain; scrollbar-width:none }
+  .screen:fullscreen video { flex:none; height:100%; object-fit:contain; background:var(--ink) }
+  @media (orientation:portrait) {
+    .screen:fullscreen .magnify { display:block; align-self:center; color:white; font-size:14px; padding:10px 20px; min-height:44px; margin-block:3px 9px; border:1px solid #686b6c; border-radius:var(--radius) }
+    .screen:fullscreen.zoom .film-frame { align-items:start }
+    .screen:fullscreen.zoom video { width:240%; min-height:100%; height:auto; cursor:grab }
+  }
+
+  /* Reserve enough lines for each language so cues never move the seek bar. */
+  .caption:not([hidden]) {
+    display:grid; place-items:center; text-align:center; text-wrap:balance;
+    color:var(--text); background:var(--surface); font-size:15px; line-height:1.6;
+    padding:7px 12px; min-height:calc(1lh + 14px);
+  }
+  .caption:empty::before { content:'· · ·'; color:var(--muted) }
+  .transport:not([hidden]) {
+    display:flex; align-items:center; gap:10px; padding:3px 12px;
+    background:white; border-top:1px solid var(--line); color:var(--ink);
+    font:520 13px/1.4 var(--ui); font-variant-numeric:tabular-nums;
+  }
+  .transport button:not([hidden]) { display:grid; place-items:center; min-height:40px; min-width:34px; border-radius:5px }
+  .transport :focus-visible { outline-offset:-2px }
+  .transport button:hover { background:var(--surface) }
+  .transport svg { width:18px; height:18px }
+  .toggle.playing .play, .toggle:not(.playing) .pause, .sound.silent .waves, .sound:not(.silent) .muted { display:none }
+  .subtitles { font-size:12px; font-weight:760; letter-spacing:-.025em; text-underline-offset:3px }
+  .subtitles[aria-pressed=true] { text-decoration:underline 2px }
+  .seek {
+    appearance:none; min-width:0; width:0; flex:1; height:36px; cursor:pointer;
+    background:linear-gradient(to right,var(--ink) var(--played,0%),var(--stroke) var(--played,0%)) no-repeat center/100% 3px;
+    margin:0 3px; border:0; accent-color:var(--ink);
+  }
+  .seek::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border-radius:50%; background:var(--ink) }
+  .seek::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--ink); border:0 }
+  .chapters:not([hidden]) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:20px 0 8px }
+  .chapters button { display:flex; align-items:baseline; gap:8px; border-top:1px solid var(--stroke); min-height:44px; padding:10px 0 6px; font-size:14px; color:var(--secondary) }
+  .chapters time { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums }
+  .chapters [aria-current] { border-color:var(--ink); box-shadow:inset 0 1px var(--ink); font-weight:600; color:var(--ink) }
+  .chapters button:hover { color:var(--link) }
+  .disclosure { margin-top:10px; font-size:13px; line-height:1.7; color:var(--muted) }
+  @container (max-width:810px) {
+    .caption:lang(en):not([hidden]) { min-height:calc(2lh + 14px) }
+    .chapters:lang(en):not([hidden]) { grid-template-columns:1fr 1fr; row-gap:5px }
+  }
+  @container (max-width:590px) {
+    .caption:not([hidden]) { font-size:14px; min-height:calc(2lh + 14px) }
+    .transport:not([hidden]) { gap:5px; padding:2px 6px; font-size:12px }
+    .transport button:not([hidden]) { min-height:42px; min-width:29px }
+    .chapters:not([hidden]) { grid-template-columns:1fr 1fr; row-gap:5px; margin:16px 4px 8px }
+    .chapters time { font-size:12px }
+    .disclosure { margin-inline:4px; font-size:12px }
+  }
+  @container (max-width:420px) {
+    .caption:lang(en):not([hidden]) { min-height:calc(3lh + 14px) }
+    .chapters button { font-size:13px; gap:6px }
+  }
+  @container (max-width:335px) {
+    .transport:not([hidden]) { gap:3px; font-size:11px }
+    .transport button:not([hidden]) { min-width:27px }
+    .caption:lang(en):not([hidden]) { min-height:calc(4lh + 14px) }
+  }
+  @media (min-width:981px) and (max-height:780px) {
+    .chapters:not([hidden]) { margin-block:12px 4px }
+    .disclosure { margin-top:5px }
+    @container (min-width:610px) {
+      .chapters:lang(en):not([hidden]) { grid-template-columns:1fr 1.55fr 1fr 1.12fr; gap:10px }
+      .chapters button:lang(en) { font-size:13px; gap:6px }
+    }
+  }
+  @media (min-width:561px) and (max-height:520px) and (orientation:landscape) {
+    .screen:not(:fullscreen):has(.transport:not([hidden])) {
+      display:grid; grid-template-columns:minmax(0,1fr) clamp(260px,36%,310px); grid-template-rows:1fr auto;
+    }
+    .screen:not(:fullscreen) .film-frame { grid-row:1/3 }
+    .screen:not(:fullscreen) video { max-height:calc(100dvh - var(--head) - 58px); object-fit:contain }
+    .screen:not(:fullscreen) .transport:not([hidden]) { grid-row:2; gap:3px; padding-inline:4px; font-size:11px }
+    .screen:not(:fullscreen) .transport button:not([hidden]) { min-width:28px }
+    .screen:not(:fullscreen) .caption:not([hidden]) { font-size:14px; min-height:0; padding:7px 12px }
+    .screen:fullscreen .caption:not([hidden]) { min-height:calc(1lh + 10px); padding:5px 12px; font-size:14px }
+    .screen:fullscreen:lang(en) .caption:not([hidden]) { min-height:calc(2lh + 10px) }
+    .chapters:not([hidden]) { margin:12px 0 6px }
+  }
+</style>

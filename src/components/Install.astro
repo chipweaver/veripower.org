@@ -1,0 +1,249 @@
+---
+import { docs, homeFor, pathFor, platforms, repo, type Language } from '../site';
+import Icon from './Icon.astro';
+
+interface Props { lang: Language; hidden: boolean }
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const title = zh ? '安装 VeriPower' : 'Install VeriPower';
+const environment = `${repo}/blob/main/docs/eda-env${zh ? '.zh' : ''}.md`;
+
+// Only group flags visually. Keep the original spaces and newlines for copying.
+const parts = (line: string) => line.split(/(--(?:ref|profile) \S+|--\S+)/g);
+
+// Only installation belongs in the clipboard. Launch and permission options
+// stay in the notes, where backticks mark inline code.
+const instructions: Record<(typeof platforms)[number]['id'], { command: string; note: string }> = {
+  'claude-code': {
+    command: 'claude plugin install veripower --marketplace chipweaver/veripower#release',
+    note: zh
+      ? '如需长时间自主运行，可在隔离环境中使用 `claude --dangerously-skip-permissions`。'
+      : 'For long-running autonomous tasks, you can use `claude --dangerously-skip-permissions` in an isolated environment.',
+  },
+  codex: {
+    command: `codex plugin marketplace add chipweaver/veripower --ref release
+codex plugin add veripower@chipweaver`,
+    note: zh
+      ? '请启用 `multi_agent_v2`，并在 `/hooks` 中信任 VeriPower 的钩子。\n如需长时间自主运行，可在隔离环境中使用 `codex --yolo`。'
+      : 'Enable `multi_agent_v2` and trust VeriPower’s hooks in `/hooks`.\nFor long-running autonomous tasks, you can use `codex --yolo` in an isolated environment.',
+  },
+  'deepseek-harness': {
+    command: 'dsh plugin --profile web add @chipweaver/veripower',
+    note: zh
+      ? '如需长时间自主运行，可在隔离环境中选择「完全权限」。'
+      : 'For long-running autonomous tasks, you can select “Full access” in an isolated environment.',
+  },
+  opencode: {
+    command: 'opencode plugin add @chipweaver/veripower',
+    note: zh
+      ? '如需长时间自主运行，可在隔离环境中使用 `opencode --yolo`。'
+      : 'For long-running autonomous tasks, you can use `opencode --yolo` in an isolated environment.',
+  },
+};
+---
+
+<div class="wrap install" data-panel="install" hidden={Astro.props.hidden} aria-labelledby="install-heading">
+    <div class="task-head">
+      <a data-overview href={homeFor(lang)}><Icon name="back" />{zh ? '返回介绍' : 'Back to overview'}</a>
+      <a data-demo href={`${homeFor(lang)}demo/`}><Icon name="play" /><span data-play-label>{zh ? '观看演示' : 'Watch demo'}</span></a>
+    </div>
+    <h1 id="install-heading">{title}</h1>
+    <nav aria-label={zh ? '选择安装平台' : 'Choose a platform'}>
+      {platforms.map(({ id, name, icon }) => (
+        <a href={`#${id}`}>
+          <img class={`platform-icon ${id}`} src={pathFor(icon)} width="26" height="26" alt="" />{name}
+        </a>
+      ))}
+    </nav>
+    {platforms.map(({ id, name, guide }) => (
+      <section id={id} aria-label={name}>
+        <h2>{name}</h2>
+        <div class="command">
+          <div class="cmd-head">
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 6 6-6 6m8 0h8" /></svg>
+              {zh ? '在终端运行' : 'Run in your terminal'}
+            </span>
+            <button type="button" hidden data-copied={zh ? '已复制' : 'Copied'} data-failed={zh ? '请手动复制' : 'Copy manually'}>
+              <Icon name="copy" class="copy-icon" /><Icon name="check" class="checked-icon" /><span role="status">{zh ? '复制命令' : 'Copy'}</span>
+            </button>
+          </div>
+          <pre><code>{instructions[id].command.split('\n').map((line, i) => <Fragment>{i > 0 && '\n'}<span>{parts(line).map((piece, index) => index % 2 ? <bdi>{piece}</bdi> : piece)}</span></Fragment>)}</code></pre>
+        </div>
+        <div class="notes">
+          {instructions[id].note.split('\n').map(line => (
+            <p>{line.split('`').map((part, i) => i % 2 ? (
+              <code>{parts(part).map((piece, index) => index % 2 ? <bdi>{piece}</bdi> : piece)}</code>
+            ) : part)}</p>
+          ))}
+          <p>{zh
+            ? '运行任务需 Python 3.10 或更高版本及相关依赖。请按需准备 EDA 工具、许可证和单元库。'
+            : 'Tasks require Python 3.10 or later and the project’s Python dependencies. Set up the EDA tools, licenses and cell libraries your tasks need.'}</p>
+        </div>
+        <div class="guides">
+          <a href={guide}>{zh ? '安装指南' : 'Installation guide'}<Icon name="out" /></a>
+          <a href={environment}>{zh ? '开发环境' : 'EDA setup'}<Icon name="out" /></a>
+          <a href={docs(lang)}>{zh ? '用户指南' : 'User guide'}<Icon name="out" /></a>
+        </div>
+      </section>
+    ))}
+  </div>
+  <script>
+    for (const box of document.querySelectorAll('.install .command')) {
+      const button = box.querySelector('button');
+      const status = box.querySelector('[role="status"]');
+      const command = box.querySelector('code')?.textContent;
+      if (!button || !status || !command || !navigator.clipboard) continue;
+
+      const label = status.textContent;
+      let timer: number;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(command);
+          button.classList.add('copied');
+          status.textContent = button.dataset.copied ?? label;
+        } catch {
+          button.classList.remove('copied');
+          status.textContent = button.dataset.failed ?? label;
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { status.textContent = label; button.classList.remove('copied'); }, 2400);
+      });
+    }
+  </script>
+
+<style>
+  .install { max-width: 788px; padding-block: 16px 40px; }
+  .install[data-ready] h2 { display:none }
+  .task-head, nav, .cmd-head, .guides, a, .cmd-head > span, button:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .task-head, nav, .cmd-head { justify-content: space-between; }
+  .task-head { font-size: 14px; font-weight: 550; }
+  .task-head a { min-height: 44px; }
+  .task-head a:first-child { color: var(--secondary); }
+  .task-head a:hover, button:hover { color: var(--link); }
+  .task-head :global(svg), .cmd-head :global(svg) { width: 16px; height: 16px; }
+  h1 {
+    margin: 23px auto 29px;
+    font-family: Title, var(--ui);
+    font-size: clamp(30px, 2.6vw, 40px);
+    font-weight: 630;
+    line-height: 1.4;
+    letter-spacing: -.032em;
+    text-align: center;
+  }
+  nav { border-bottom: 1px solid var(--line); }
+  nav a {
+    min-height: 60px;
+    margin-bottom: -1px;
+    padding: 4px 6px 9px;
+    gap: 10px;
+    color: var(--muted);
+    font-weight: 530;
+    border-bottom: 2px solid transparent;
+  }
+  nav img { flex: none; object-fit: contain; }
+  nav a:hover { color: var(--ink); }
+  section { margin-top: 26px; }
+  h2 { margin-bottom: 12px; font-size: 18px; }
+
+  /* Without :has(), keep every guide visible and let the links scroll to it. */
+  @supports selector(:has(*)) {
+    h2, .install:not([data-ready]) section:not(:first-of-type):not(:target), .install:not([data-ready]):has(section:target) section:not(:target) { display: none; }
+    section { scroll-margin-top: 24rem; }
+    nav a[aria-current],
+    .install:not([data-ready]):not(:has(section:target)) nav a:first-child,
+    .install:not([data-ready]):has(#claude-code:target) a[href="#claude-code"],
+    .install:not([data-ready]):has(#codex:target) a[href="#codex"],
+    .install:not([data-ready]):has(#deepseek-harness:target) a[href="#deepseek-harness"],
+    .install:not([data-ready]):has(#opencode:target) a[href="#opencode"] {
+      color: var(--ink);
+      font-weight: 625;
+      border-color: currentColor;
+    }
+  }
+
+  button:not(.copied) :global(.checked-icon), button.copied :global(.copy-icon) { display:none }
+  button.copied { color:var(--link) }
+  .command { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .cmd-head {
+    min-height: 47px;
+    padding: 5px 18px 5px 21px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  button { min-height: 36px; padding-inline: 5px; font-weight: 550; cursor: pointer; }
+  pre {
+    display: flex;
+    align-items: center;
+    min-height: 124px;
+    padding: 20px 22px;
+    font: 14.5px/1.9 ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  pre code { font: inherit; min-width: 0; white-space: normal; }
+  code span { display: block; white-space: pre-wrap; padding-left: 1.35em; text-indent: -1.35em; }
+  code bdi { white-space: nowrap; }
+  .notes { margin-block: 17px; font-size: 15px; line-height: 1.75; color: var(--text); }
+  #codex .notes code { white-space:nowrap }
+  .notes code { font: .92em/1.4 ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; overflow-wrap:anywhere; background:var(--surface); padding:2px 4px; border-radius:4px }
+  .notes p + p { margin-top:8px }
+  .notes p:last-child { color:var(--secondary) }
+  .guides { flex-wrap: wrap; gap: 0 25px; color: var(--link); font-size: 14px; font-weight: 550; }
+  .guides a { min-height: 36px; gap: 5px; }
+  .guides a:first-child { margin-right: auto; }
+  .guides a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .guides :global(svg) { width: 14px; height: 14px; }
+
+  @media (min-width:741px) and (max-width:980px) {
+    nav a { font-size:15px; padding-inline:3px; gap:7px }
+  }
+  @media (min-width:741px) {
+    .install[data-ready] nav a { position:relative; border-color:transparent }
+    .install[data-ready] nav a::after { content:''; position:absolute; inset:auto 0 -2px; height:2px; background:currentColor; transform:scaleX(0); transition:transform var(--fast) var(--ease) }
+    .install[data-ready] nav a[aria-current]::after { transform:scaleX(1) }
+  }
+  @media (max-width: 740px) {
+    .install { padding-block: 8px 30px; }
+    .task-head a { gap: 5px; }
+    h1 { margin-block: 20px; font-size: 28px; }
+    nav { display: grid; grid-template-columns: 1.26fr 1fr; border: 0; }
+    nav a {
+      min-height: 48px;
+      margin: 0;
+      padding: 5px 8px;
+      gap: 7px;
+      font-size: clamp(12px, 3.5vw, 15px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    nav img { width: 22px; height: 22px; }
+    nav a[aria-current] { background:var(--surface); box-shadow:inset 0 0 0 .5px var(--ink) }
+    section { margin-top: 17px; }
+    .cmd-head { padding: 3px 10px 3px 16px; font-size: 13px; }
+    pre { min-height: 102px; padding: 15px 16px; font-size: 13px; line-height: 1.72; }
+    code span + span { margin-top: 11px; }
+    .notes { margin-block: 14px; font-size: 14px; }
+    .guides { justify-content:space-between; column-gap:10px; font-size:13px; }
+    .guides a { min-height:44px; gap:3px }
+    .guides a:first-child { margin: 0; }
+  }
+  @media (max-width: 375px) {
+    nav a { padding-inline: 5px; gap: 5px; }
+    nav img { width: 19px; height: 19px; }
+    .guides { column-gap: 11px; font-size: 12px; }
+  }
+  @media (max-width: 370px) {
+    :global(html[lang=en]) .guides { display:block }
+    :global(html[lang=en]) .guides a { justify-content:space-between; border-top:1px solid var(--line) }
+  }
+</style>

@@ -1,0 +1,26 @@
+WEBVTT
+
+readiness
+00:00:11.850 --> 00:00:18.600
+VeriPower's workflow engine checks which stages are ready. The orchestrating agent dispatches the work.
+
+local-loop
+00:00:19.750 --> 00:00:25.350
+Inside RTL design, the agent implements, checks, and revises.
+
+parallel
+00:00:29.200 --> 00:00:34.950
+With their inputs ready, simulation and synthesis run in parallel.
+
+triage
+00:00:35.980 --> 00:00:41.500
+A triage agent investigates the simulation mismatch and traces it to the RTL.
+
+repair
+00:00:41.720 --> 00:00:47.700
+Once the RTL is revised, VeriPower reruns the affected checks and keeps the results that still apply.
+
+delivery
+00:00:54.650 --> 00:00:58.880
+The run delivers the design, plus verification and analysis artifacts.
+

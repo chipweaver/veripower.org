@@ -1,0 +1,212 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="figure-view" aria-label="查看工程图" aria-describedby="figure-caption">
+  <div class="toolbar">
+    <button type="button" data-return><Icon name="back" />返回正文</button>
+    <button type="button" data-fit aria-label="适屏，查看全图">适屏</button>
+    <button type="button" data-out aria-label="缩小"><Icon name="minus" /></button>
+    <button type="button" data-in aria-label="放大"><Icon name="plus" /></button>
+  </div>
+  <div class="viewport" tabindex="0" aria-label="工程图，可用方向键移动"></div>
+  <div id="figure-caption"></div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#figure-view')!;
+  const viewport = dialog.querySelector<HTMLElement>('.viewport')!;
+  const caption = dialog.querySelector<HTMLElement>('#figure-caption')!;
+  const reset = dialog.querySelector<HTMLButtonElement>('[data-fit]')!;
+  const smaller = dialog.querySelector<HTMLButtonElement>('[data-out]')!;
+  const larger = dialog.querySelector<HTMLButtonElement>('[data-in]')!;
+  const image = new Image();
+  image.draggable = false;
+  viewport.append(image);
+  let zoom = 1, max = 1, fit = 0;
+  let opener: HTMLAnchorElement | null = null;
+  let returnY = 0, leaving = false;
+  type Point = { x: number; y: number };
+  const fingers = new Map<number, Point>();
+
+  // Locate an image point by fraction, then keep it under the same pointer
+  // (or moving pinch midpoint). Native scrolling clamps at the image edges.
+  function imagePoint(at?: Point) {
+    const frame = viewport.getBoundingClientRect(), pic = image.getBoundingClientRect();
+    const x = at?.x ?? frame.left + viewport.clientWidth / 2;
+    const y = at?.y ?? frame.top + viewport.clientHeight / 2;
+    return { x: (x - pic.left) / pic.width, y: (y - pic.top) / pic.height };
+  }
+  function setScale(next: number, point = {x:.5, y:.5}, at?: Point) {
+    zoom = Math.min(max, Math.max(1, next));
+    const w = fit * zoom;
+    image.style.width = `${w}px`;
+    const frame = viewport.getBoundingClientRect();
+    viewport.scrollLeft = w * point.x - (at ? at.x - frame.left : viewport.clientWidth / 2);
+    viewport.scrollTop = image.offsetHeight * point.y - (at ? at.y - frame.top : viewport.clientHeight / 2);
+    reset.disabled = smaller.disabled = zoom <= 1;
+    larger.disabled = zoom >= max;
+    viewport.classList.toggle('zoomed', zoom > 1);
+  }
+  function measure() {
+    const width = Number(image.getAttribute('width'));
+    fit = Math.min(viewport.offsetWidth, viewport.offsetHeight * width / Number(image.getAttribute('height')), width);
+    max = Math.max(1, width * 1.5 / fit);
+  }
+  function open(link: HTMLAnchorElement, point?: Point) {
+    const original = link.querySelector('img')!;
+    opener = link;
+    returnY = history.state.figureY;
+    leaving = false;
+    image.src = original.currentSrc || original.src;
+    image.style.width = '';
+    image.alt = original.alt;
+    image.width = Number(original.getAttribute('width'));
+    image.height = Number(original.getAttribute('height'));
+    image.style.aspectRatio = `${original.getAttribute('width')} / ${original.getAttribute('height')}`;
+    const note = link.nextElementSibling!;
+    caption.replaceChildren(...Array.from(note.childNodes, node => node.cloneNode(true)));
+    dialog.showModal();
+    caption.scrollTop = 0;
+    measure();
+    setScale(point && viewport.clientWidth < 740 ? Math.min(3.4, 1160 / fit) : 1, point);
+  }
+  function close() {
+    fingers.clear();
+    dialog.close();
+    if (history.state?.film) return;
+    opener?.focus({preventScroll:true});
+    // The previous hash may name a different chapter. Browser scroll
+    // restoration can run after popstate, so use the saved pre-open offset.
+    requestAnimationFrame(() => {
+      if (!dialog.open && !history.state?.film) {
+        // A fresh keyboard move outranks the previous frame's scroll repair.
+        if (document.activeElement !== opener && document.activeElement !== document.body &&
+            document.activeElement !== document.getElementById(location.hash.slice(1))) return;
+        opener?.focus({preventScroll:true});
+        window.scrollTo({top:returnY, behavior:'instant'});
+      }
+    });
+  }
+  const figures = new Map<string, HTMLAnchorElement>();
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.article-text figure a')) {
+    if (!dialog.showModal) break;
+    const id = link.closest('figure')!.id;
+    figures.set(id, link);
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const r = link.getBoundingClientRect();
+      history.pushState({figure:id, figureY:window.scrollY}, '', `#${id}`);
+      open(link, event.detail ? {x:(event.clientX-r.left)/r.width, y:(event.clientY-r.top)/r.height} : undefined);
+    });
+  }
+  function reconcile() {
+    const link = figures.get(history.state?.figure);
+    if (link && !dialog.open) open(link);
+    else if (!link && dialog.open) close();
+  }
+  window.addEventListener('popstate', reconcile);
+  // A shared or reloaded URL is a regular article fragment. Only traversing
+  // this document's history can reopen the viewer.
+  const reloaded = figures.get(history.state?.figure);
+  if (reloaded) {
+    history.replaceState(null, '');
+    window.addEventListener('pageshow', () => {
+      requestAnimationFrame(() => reloaded.closest('figure')!.scrollIntoView());
+    }, {once:true});
+  }
+  function leave() {
+    if (leaving) return;
+    leaving = true;
+    if (history.state?.figure) history.back(); else close();
+  }
+  dialog.querySelector<HTMLButtonElement>('[data-return]')!.onclick = leave;
+  dialog.oncancel = event => {event.preventDefault(); leave()};
+  reset.onclick = () => setScale(1);
+  smaller.onclick = () => setScale(zoom / 1.6, imagePoint());
+  larger.onclick = () => setScale(zoom * 1.6, imagePoint());
+  dialog.onkeydown = e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') larger.click();
+    else if (e.key === '-') smaller.click();
+    else if (e.key === '0') setScale(1);
+    else if (e.key.startsWith('Arrow') && e.target !== caption) {
+      const dx = e.key === 'ArrowLeft' ? -48 : e.key === 'ArrowRight' ? 48 : 0;
+      const dy = e.key === 'ArrowUp' ? -48 : e.key === 'ArrowDown' ? 48 : 0;
+      viewport.scrollBy(dx, dy);
+    }
+    else return;
+    e.preventDefault();
+  };
+  viewport.addEventListener('wheel', e => {
+    if (!e.deltaY) return;
+    e.preventDefault();
+    const at = {x:e.clientX, y:e.clientY};
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1);
+    setScale(zoom * Math.exp(-Math.max(-200, Math.min(200, delta)) * .002), imagePoint(at), at);
+  }, {passive:false});
+
+  // Rebase when a finger joins or leaves, not on every frame: fractions of
+  // a pixel accumulate naturally, and lifting one finger continues the pan.
+  function grip() {
+    const [a,b] = fingers.values();
+    if (!b) return {mid:a, distance:0};
+    return {mid:{x:(a.x+b.x)/2, y:(a.y+b.y)/2}, distance:Math.hypot(b.x-a.x,b.y-a.y)};
+  }
+  function startGesture() {
+    const {mid, distance} = grip();
+    return {mid, distance, point:imagePoint(mid), zoom};
+  }
+  let start: ReturnType<typeof startGesture>;
+  let moved = false;
+  viewport.onpointerdown = e => {
+    if (e.button !== 0 || fingers.size >= 2) return;
+    fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    viewport.setPointerCapture(e.pointerId);
+    moved = fingers.size > 1;
+    start = startGesture();
+  };
+  viewport.onpointermove = e => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const {mid, distance} = grip();
+    if (!moved && Math.hypot(mid.x-start.mid.x,mid.y-start.mid.y) < 4) return;
+    moved = true;
+    const scale = start.distance > 1 ? distance / start.distance : 1;
+    setScale(start.zoom * scale, start.point, mid);
+  };
+  viewport.onpointerup = viewport.onpointercancel = viewport.onlostpointercapture = e => {
+    if (!fingers.delete(e.pointerId)) return;
+    if (fingers.size) start = startGesture();
+    else if (!moved && e.type === 'pointerup') {
+      const at = {x:e.clientX, y:e.clientY};
+      const point = imagePoint(at);
+      if (point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) leave();
+      else setScale(zoom > 1 ? 1 : 2.5, point, at);
+    }
+  };
+  new ResizeObserver(() => {
+    if (!dialog.open) return;
+    const point = imagePoint(); measure(); setScale(zoom, point);
+  }).observe(viewport);
+</script>
+
+<style>
+  :global(html:has(#figure-view[open])) { overflow:hidden; }
+  dialog { position:fixed; inset:0; margin:0; padding:0 0 env(safe-area-inset-bottom); border:none; width:100%; height:100dvh; max-width:none; max-height:none; background:var(--paper); color:var(--ink) }
+  dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto }
+  .toolbar { display:flex; align-items:center; width:min(91%,1440px); margin:auto; height:60px }
+  button { display:flex; align-items:center; gap:8px; min-width:44px; min-height:44px; justify-content:center; color:var(--secondary); font-size:14px; font-weight:520 }
+  button:first-child { margin-right:auto }
+  button:disabled { opacity:.42; cursor:default }
+  button:hover:not(:disabled) { color:var(--link) }
+  .viewport { display:flex; overflow:auto; overscroll-behavior:contain; touch-action:none; max-width:100%; scrollbar-width:thin; scrollbar-color:var(--stroke) transparent; outline-offset:-2px }
+  .viewport :global(img) { display:block; flex:none; height:auto; margin:auto; user-select:none; cursor:zoom-in }
+  .viewport.zoomed :global(img) { cursor:grab }
+  .viewport.zoomed :global(img:active) { cursor:grabbing }
+  #figure-caption { max-height:27dvh; overflow:auto; width:min(89%,860px); margin:auto; padding:14px 0 24px; color:var(--secondary); font-size:15px; line-height:1.8 }
+  #figure-caption :global(b) { color:var(--ink); font-weight:570 }
+  @media(max-width:740px) { .toolbar { height:54px } #figure-caption { font-size:14px; padding:12px 0 18px } }
+  @media(max-height:490px) { .toolbar { height:44px } #figure-caption { max-height:19dvh; padding:6px 0; font-size:13px } }
+</style>

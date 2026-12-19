@@ -1,0 +1,142 @@
+@font-face {
+  font-family: DM;
+  src: url('../fonts/DM-Sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Title;
+  src: url('../fonts/manrope.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Han;
+  src: url('../fonts/han.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+:root {
+  --paper: #fff;
+  --ink: #191a1b;
+  --text: #2b2c2d;
+  --secondary: #484b4d;
+  --muted: #646769;
+  --line: #e2e4e5;
+  --surface: #f6f7f7;
+  --stroke: #c9ccce;
+  --link: #14645e;
+  --radius: 8px;
+  --head: 84px;
+  --column: min(84%,1160px);
+  --ui: DM, Han, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --ease: cubic-bezier(.18,.75,.23,1);
+  --fast: 160ms;
+  --shift: 280ms;
+  --measure: 696px;
+  scroll-padding-top: calc(var(--head) + 16px);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  font: 16px/1.65 var(--ui); -webkit-text-size-adjust: 100%;
+}
+main { flex: 1; min-width: 0; outline: none }
+h1,h2,h3,h4,p,pre,figure,blockquote { margin: 0 }
+img,picture { display:block }
+svg { flex: none; vertical-align: -3px }
+button,a,summary { color: inherit; cursor: pointer; font: inherit; text-align: inherit; letter-spacing: inherit; text-decoration: none }
+button { background: transparent; border: 0; padding: 0 }
+a,button,summary,svg { transition: color var(--fast), background-color var(--fast), border-color var(--fast), transform var(--fast) var(--ease) }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 4px }
+::selection { background: color-mix(in srgb, var(--link) 16%, white); color: var(--ink) }
+.wrap { width: var(--column); margin-inline: auto }
+/* Normalize the visible marks, accounting for space inside the source files. */
+.platform-icon { object-fit: contain; flex-shrink: 0 }
+.platform-icon.claude-code, .platform-icon.opencode { transform:scale(.94) }
+.platform-icon.codex { transform:scale(1.28) }
+.platform-icon.deepseek-harness { transform:scale(1.14) }
+.skip { position: fixed; z-index: 20; top: -130px; left: 1em; padding: 12px; background: var(--paper) }
+.skip:focus { top: 8px }
+.mast { position: sticky; top: 0; z-index: 10; background: var(--paper) }
+.mast::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); opacity:0 }
+body:not([data-page=home]) .mast::after { opacity:1 }
+@supports (animation-timeline: scroll()) {
+  [data-page=home] .mast::after { animation: border-on-scroll linear both; animation-timeline: scroll(root); animation-range: 0px 24px }
+  @keyframes border-on-scroll { from { opacity: 0 } to { opacity: 1 } }
+}
+.bar, .desktop, .bar a, .foot, .foot a { display: flex; align-items: center }
+.bar { height: var(--head); gap: 28px }
+.logo { margin-left: -6px; margin-right: auto }
+.logo img { width: 164px; height: auto }
+.bar nav { gap: 32px; color: var(--text); font-weight: 480; font-size: 15px; white-space: nowrap }
+.bar nav a { gap: 4px; min-height: 44px }
+.bar nav svg { width: 14px; height: 14px; color: var(--muted) }
+.bar a:is(.github,.lang) { gap: 8px; min-height: 44px; font-weight: 570; white-space: nowrap }
+.bar a.lang { gap: 6px; font-size: 14px; letter-spacing: .01em }
+.lang svg { width: 17px; height: 17px }
+/* Do not fetch a whole CJK webfont just to label the English page's language switch. */
+html[lang=en] .lang { font-family: 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif }
+.github { position: relative; padding-left: 27px; letter-spacing: -.015em }
+.github:before { content: ''; position: absolute; left: 0; height: 20px; border-left: 1px solid var(--line) }
+.github svg { width: 19px; height: 19px }
+.mast a:hover,.foot a:hover { color: var(--link) }
+.bar nav a:hover svg { color: currentColor; transform: translate(2px,-2px) }
+.compact { display: none }
+.foot { padding: 20px 0 30px; gap: 26px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted) }
+.foot a { gap: 4px; min-height: 40px }
+.foot .word { margin-right: auto; font: 650 18px/1.25 Title, DM, sans-serif; color: var(--ink); letter-spacing: -.035em }
+.foot svg { width: 15px; height: 15px }
+.foot a:hover svg { transform: translateY(-2px) }
+@media (max-width:1150px) {
+  :root { --head: 76px; --column: 88% }
+  .bar, .bar nav { gap: 23px }
+  .github { padding-left: 22px }
+  .logo img { width: 158px }
+}
+@media (max-width:980px) {
+  :root { --head: 70px }
+  .bar, .bar nav { gap: 17px }
+  .bar nav { font-size: 14px }
+  .github { padding-left: 17px; font-size: 15px }
+  .logo img { width: 151px }
+}
+@media (max-width:790px) {
+  .desktop { display: none }
+  .compact { display: block }
+  .compact summary { display:grid; place-items:center end; width:44px; padding-right:4px; height:44px; list-style:none }
+  .compact summary::-webkit-details-marker { display: none }
+  .compact summary svg { width: 22px; height: 22px }
+  .compact:not([open]) summary svg:last-child,.compact[open] summary svg:first-child { display: none }
+  .bar .compact nav { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - var(--head)); overflow:auto; padding: 0 calc((100% - var(--column)) / 2) 14px; background: var(--paper); box-shadow: 0 14px 22px rgb(25 26 27 / 7%); font-size: 15px }
+  .compact nav a { border-top: 1px solid var(--line); padding-block: 12px }
+}
+@media (max-width:740px) {
+  :root { --head: 64px; --column: min(89%,550px) }
+  .logo img { width: 144px }
+  .github { padding: 0 }
+  .github::before { display: none }
+  .foot { padding-block: 16px 24px; font-size: 13px; gap: 16px }
+  .foot .word { font-size: 17px }
+}
+@media (max-width:460px) {
+  .github span { display: none }
+  .bar { gap: 3px }
+  .bar .github { justify-content: center; width: 44px }
+  .bar .lang { padding-inline: 4px }
+  .github svg { width: 21px; height: 21px }
+}
+@media (max-width:375px) {
+  .logo img { width: 133px }
+  .bar { gap: 2px }
+  .foot { gap: 10px; font-size: 12px }
+  .foot .word { font-size: 16px }
+}
+@media (max-width:360px) { [data-page=article] .lang svg { display:none } }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
+}
