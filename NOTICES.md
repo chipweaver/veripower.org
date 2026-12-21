@@ -9,6 +9,6 @@ The [MIT license](LICENSE) covers the original website code, including templates
 | Article | Figures 3 and 4 adapt material from the [VeriPower paper](https://arxiv.org/abs/2612.01084). |
 | Names and logos | Project and platform marks identify their respective products. Their use does not imply endorsement, affiliation or a transfer of trademark rights. |
 
-The demo includes a click sound derived from palenholik's [Computer Mouse Clean Sound Effects](https://freesound.org/people/palenholik/sounds/666575/) (CC0).
+The opening and closing music in both demos uses [Meta Open Sound’s nylon guitar samples](https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-nylon-guitar) (CC0). The click sound is derived from palenholik's [Computer Mouse Clean Sound Effects](https://freesound.org/people/palenholik/sounds/666575/) (CC0).
 
 Package dependencies retain their respective licenses. This notice describes attribution and scope; it does not override upstream terms.
